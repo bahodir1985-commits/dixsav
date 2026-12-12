@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Orikzor bozor</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--primary:#2c3e50;--accent:#27ae60;--border:#e0e0e0}
 *{box-sizing:border-box}
@@ -16,26 +17,25 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;color:#333;marg
 .header .phones{font-size:14px;font-weight:600;margin-bottom:4px}
 .header .phones a{color:#fff;text-decoration:none}
 .header p{margin:0;opacity:.85;font-size:12px}
-.header .kbd-hint{font-size:12px;margin-top:8px;opacity:.9;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:6px;display:inline-block}
+.header .kbd-hint{font-size:11px;margin-top:6px;opacity:.7;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:6px;display:inline-block}
 .header .kbd-hint b{color:#f1c40f;font-weight:700}
 
 .tabs{display:flex;gap:8px;margin-bottom:18px;background:#fff;padding:10px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);flex-wrap:wrap;position:sticky;top:10px;z-index:200}
 .tab-btn{flex:1;min-width:200px;background:transparent;color:var(--primary);border:none;padding:15px 14px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:700;transition:all .2s}
 .tab-btn:hover{background:#ecf0f1}
 .tab-btn.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(44,62,80,.3)}
-.tab-btn:focus{outline:3px solid #f1c40f;outline-offset:2px}
 .tab-content{display:none}
 .tab-content.active{display:block;animation:fadeIn .25s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 .btn{border:none;padding:10px 16px;border-radius:7px;cursor:pointer;font-weight:600;font-size:14px;transition:all .2s;margin:3px}
-.btn:focus{outline:3px solid #f1c40f;outline-offset:2px}
 .btn-info{background:#17a2b8;color:#fff}.btn-info:hover{background:#138496}
 .btn-telegram{background:#0088cc;color:#fff}.btn-telegram:hover{background:#006699}
 .btn-json{background:#8e44ad;color:#fff}.btn-json:hover{background:#732d91}
 .btn-clear{background:#e74c3c;color:#fff;padding:8px 14px}.btn-clear:hover{background:#c0392b}
 .btn-sell{background:#e74a3b;color:#fff;padding:14px 28px;font-size:17px;font-weight:800;border-radius:8px}
 .btn-sell:hover{background:#c0392b}
+.btn-sell:focus{outline:3px solid #f1c40f;outline-offset:2px}
 .btn-order{background:#2980b9;color:#fff;padding:11px 22px;font-size:15px;font-weight:800;border-radius:7px}
 .btn-order:hover{background:#1b6391}
 .btn-buy{background:#8e44ad;color:#fff;padding:11px 22px;font-size:15px;font-weight:800;border-radius:7px}
@@ -49,12 +49,12 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;color:#333;marg
 .action-form input{flex:1;min-width:200px;padding:13px;font-size:16px;border-radius:8px;outline:none;font-weight:600}
 .form-sales{background:linear-gradient(135deg,#fff9e6,#fffbf0);border-left:4px solid #e67e22}
 .form-sales input{border:2px solid #f39c12}
-.form-sales input:focus{border-color:#e67e22;box-shadow:0 0 0 3px rgba(230,126,34,.25);background:#fffef5}
+.form-sales input:focus{border-color:#e67e22;box-shadow:0 0 0 3px rgba(230,126,34,.2)}
 
 .form-section{background:#e9ecef;padding:18px;border-radius:8px;margin-bottom:20px;border-left:4px solid #3498db}
 .form-section h3{margin:0 0 14px 0;color:#0056b3;font-size:17px}
 .form-section input, .form-section select{padding:11px;font-size:15px;margin-right:10px;margin-bottom:8px;width:calc(25% - 12px);min-width:150px;border:1px solid #ccc;border-radius:6px;outline:none;background:#fff}
-.form-section input:focus, .form-section select:focus{border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,.25);background:#fffef0}
+.form-section input:focus, .form-section select:focus{border-color:#3498db;box-shadow:0 0 0 2px rgba(52,152,219,.15)}
 .form-section button{margin-top:4px}
 .form-zakaz{border-left-color:#2980b9;background:#eaf4fc}
 .form-yuk{border-left-color:#27ae60;background:#eafaf1}
@@ -72,11 +72,10 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;color:#333;marg
 .product-table{width:100%;border-collapse:collapse;min-width:100%}
 .product-table th{text-align:left;font-size:11px;color:#7f8c8d;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #eee}
 .product-table td{padding:8px 4px;border-bottom:1px solid #f8f9fa;font-size:13px;vertical-align:middle}
-.product-table tr:focus-within{background:#fffbe6}
 .product-number{width:25px;text-align:center!important;font-weight:700;color:#3498db}
 .product-name{font-weight:500;color:#2c3e50;padding-right:6px}
 .input-box{width:75px;padding:6px 4px;border:1px solid var(--border);border-radius:5px;font-size:13px;outline:none}
-.input-box:focus{border-color:#e67e22;box-shadow:0 0 0 2px rgba(230,126,34,.35);background:#fffef0;font-weight:700}
+.input-box:focus{border-color:#3498db;box-shadow:0 0 0 2px rgba(52,152,219,.25);background:#fffef0}
 .row-sum{font-weight:600;color:var(--primary);text-align:right;white-space:nowrap}
 
 table.data-table{width:100%;border-collapse:collapse;margin-top:10px;margin-bottom:20px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -103,6 +102,9 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
 .section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:25px;margin-bottom:10px}
 .section-header h3{color:#0056b3;margin:0;font-size:18px}
 
+.site-footer{text-align:center;padding:16px;margin-top:32px;background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.05);font-size:14px;color:#555;display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap}
+.site-footer strong{color:var(--primary);font-size:15px}
+
 @media (max-width:600px){
   .categories-grid{grid-template-columns:1fr}
   .action-form input{min-width:100%}
@@ -117,19 +119,19 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
     <div class="owner">Bakhodir Programmist</div>
     <div class="phones">📞 <a href="tel:+998886523155">+998 88 652 31 55</a> | ✈️ <a href="https://t.me/bakhodir1985" target="_blank">@bakhodir1985</a></div>
     <p>Sotuv · Zakaz va Ombor</p>
-    <div class="kbd-hint">⌨️ <b>↑ ↓ ← →</b> — kataklar va bo'limlar orasida · <b>Enter</b> — keyingi / tasdiqlash · <b>Ctrl + Enter</b> — tezkor sotish</div>
+    <div class="kbd-hint">⌨️ <b>↑ ↓</b> — qatorlar orasida · <b>Enter</b> — keyingi qator / tasdiqlash · <b>Tab</b> — keyingi maydon</div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="btn-tab-sotuv" onclick="showTab('sotuv')">🛒 Sotuv</button>
-    <button class="tab-btn" id="btn-tab-ombor" onclick="showTab('ombor')">📦 Zakaz va Ombor</button>
+    <button class="tab-btn active" onclick="showTab('sotuv')">🛒 Sotuv</button>
+    <button class="tab-btn" onclick="showTab('ombor')">📦 Zakaz va Ombor</button>
   </div>
 
   <!-- ========== SOTUV ========== -->
   <div id="tab-sotuv" class="tab-content active">
     <div class="action-form form-sales">
-      <input type="text" id="clientName" placeholder="👤 Klient ismini kiriting..." autocomplete="off">
-      <button class="btn btn-sell" id="btnSell" onclick="doSotuv()">💰 SOTISH</button>
+      <input type="text" id="clientName" placeholder="👤 Klient ismini kiriting...">
+      <button class="btn btn-sell" onclick="doSotuv()">💰 SOTISH</button>
       <button class="btn btn-clear" onclick="clearSotuvInputs()">Nollash</button>
       <button class="btn btn-telegram" onclick="sendTelegram()">✈️ Telegram</button>
     </div>
@@ -168,25 +170,25 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
     <div class="form-section form-zakaz">
       <h3>1. Yangi Zakaz Berish (Ishlab chiqaruvchiga)</h3>
       
-      <select id="zProduct" class="nav-zakaz">
+      <select id="zProduct">
         <option value="">-- Mahsulotni tanlang --</option>
       </select>
       
-      <input type="number" id="zQty" class="nav-zakaz" placeholder="Zakaz miqdori" min="1">
-      <input type="number" id="zPrice" class="nav-zakaz" placeholder="Tannarx (so'm)" min="0">
-      <input type="text" id="zPartner" class="nav-zakaz" placeholder="Ishlab chiqaruvchi nomi">
-      <button class="btn btn-order nav-zakaz" id="btnZakaz" onclick="createZakaz()">📋 Zakaz Berish</button>
+      <input type="number" id="zQty" placeholder="Zakaz miqdori" min="1">
+      <input type="number" id="zPrice" placeholder="Tannarx (so'm)" min="0">
+      <input type="text" id="zPartner" placeholder="Ishlab chiqaruvchi nomi">
+      <button class="btn btn-order" onclick="createZakaz()">📋 Zakaz Berish</button>
     </div>
 
     <div class="form-section form-yuk">
       <h3>2. Kelgan Yukni Qabul Qilish</h3>
       
-      <select id="yProduct" class="nav-yuk">
+      <select id="yProduct">
         <option value="">-- Mahsulotni tanlang --</option>
       </select>
       
-      <input type="number" id="yQty" class="nav-yuk" placeholder="Kelgan miqdor" min="1">
-      <button class="btn btn-buy nav-yuk" id="btnYuk" onclick="receiveYuk()">🛍️ Yukni Qabul Qilish</button>
+      <input type="number" id="yQty" placeholder="Kelgan miqdor" min="1">
+      <button class="btn btn-buy" onclick="receiveYuk()">🛍️ Yukni Qabul Qilish</button>
       <div style="font-size:12px;color:#555;margin-top:8px;font-weight:600;width:100%;">
         💡 <i>Diqqat: Tannarx va Ishlab chiqaruvchi nomi avtomatik ravishda shu mahsulot uchun berilgan "Zakaz" dan olinadi.</i>
       </div>
@@ -226,11 +228,36 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
       <input type="file" id="fileInput" accept=".json" style="display:none" onchange="uploadJSON(event)">
     </div>
   </div>
+
+  <!-- ========== PASTKI HISOBLAGICH VA BAZA HOLATI ========== -->
+  <footer class="site-footer">
+    <div>👁️ Saytga tashriflar soni: <strong id="visit-count">...</strong></div>
+    <div>☁️ Baza: <strong id="db-status" style="color:#e67e22">Ulanmoqda...</strong></div>
+  </footer>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
+/* ============================================================
+   SUPABASE CONFIG
+   ============================================================ */
+const SUPABASE_URL = "https://amyoordbgbllpahdymbi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Yj2Y8K36RfCxwUoF5zR8nw_uMiE62xD";
+const STORE_ID = "orikzor-bozor-main";
+
+const sbClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+function setDbStatus(text, color){
+  const el = document.getElementById('db-status');
+  if(el){
+    el.innerText = text;
+    if(color) el.style.color = color;
+  }
+}
+
 /* ============================================================
    STATE
    ============================================================ */
@@ -247,12 +274,110 @@ catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
 }));
 
 /* ============================================================
-   UTILS
+   SUPABASE SYNC & STORAGE UTILS
    ============================================================ */
-function saveCatalog(){localStorage.setItem('catalogData',JSON.stringify(catalogData))}
-function saveSales(){localStorage.setItem('salesHistory',JSON.stringify(salesHistory))}
-function saveZakazs(){localStorage.setItem('zakazHistory',JSON.stringify(zakazHistory))}
-function savePurchases(){localStorage.setItem('purchaseHistory',JSON.stringify(purchaseHistory))}
+let _syncTimer = null;
+function queueSupabaseSync(){
+  if(!sbClient) return;
+  setDbStatus("Saqlanmoqda...", "#e67e22");
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(syncToSupabase, 350);
+}
+
+async function syncToSupabase(){
+  if(!sbClient) return;
+  try {
+    const { error } = await sbClient
+      .from("app_state")
+      .upsert({
+        id: STORE_ID,
+        catalog: catalogData,
+        sales_history: salesHistory,
+        zakaz_history: zakazHistory,
+        purchase_history: purchaseHistory,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+
+    if(error){
+      console.error("Supabase saqlash xatosi:", error.message);
+      setDbStatus("Offline (xato)", "#e74c3c");
+    } else {
+      setDbStatus("Ulangan ✓", "#27ae60");
+    }
+  } catch(err){
+    console.error("Supabase tarmoq xatosi:", err);
+    setDbStatus("Offline", "#e74c3c");
+  }
+}
+
+async function loadFromSupabase(){
+  if(!sbClient){
+    setDbStatus("Faqat lokal", "#7f8c8d");
+    return;
+  }
+  try {
+    const { data, error } = await sbClient
+      .from("app_state")
+      .select("*")
+      .eq("id", STORE_ID)
+      .maybeSingle();
+
+    if(error){
+      console.error("Supabase o'qish xatosi:", error.message);
+      setDbStatus("Xato: " + error.message, "#e74c3c");
+      return;
+    }
+
+    if(data){
+      catalogData = Array.isArray(data.catalog) && data.catalog.length
+        ? data.catalog
+        : [{categoryUz:"1. Yangi Kategoriya",items:[]}];
+      salesHistory = Array.isArray(data.sales_history) ? data.sales_history : [];
+      zakazHistory = Array.isArray(data.zakaz_history) ? data.zakaz_history : [];
+      purchaseHistory = Array.isArray(data.purchase_history) ? data.purchase_history : [];
+
+      catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
+        if(it.purchasePrice===undefined) it.purchasePrice=0;
+        if(it.price===undefined) it.price=0;
+        if(it.stock===undefined) it.stock=0;
+        if(it.count===undefined) it.count=0;
+      }));
+
+      localStorage.setItem('catalogData',JSON.stringify(catalogData));
+      localStorage.setItem('salesHistory',JSON.stringify(salesHistory));
+      localStorage.setItem('zakazHistory',JSON.stringify(zakazHistory));
+      localStorage.setItem('purchaseHistory',JSON.stringify(purchaseHistory));
+
+      renderSotuv();
+      renderSalesHist();
+      renderOmbor();
+      updateProductSelects();
+      setDbStatus("Ulangan ✓", "#27ae60");
+    } else {
+      await syncToSupabase();
+    }
+  } catch(err){
+    console.error("Supabase yuklash xatosi:", err);
+    setDbStatus("Offline", "#e74c3c");
+  }
+}
+
+function saveCatalog(){
+  localStorage.setItem('catalogData',JSON.stringify(catalogData));
+  queueSupabaseSync();
+}
+function saveSales(){
+  localStorage.setItem('salesHistory',JSON.stringify(salesHistory));
+  queueSupabaseSync();
+}
+function saveZakazs(){
+  localStorage.setItem('zakazHistory',JSON.stringify(zakazHistory));
+  queueSupabaseSync();
+}
+function savePurchases(){
+  localStorage.setItem('purchaseHistory',JSON.stringify(purchaseHistory));
+  queueSupabaseSync();
+}
 
 function showToast(msg,isErr){
   const t=document.getElementById('toast');
@@ -336,16 +461,8 @@ function showTab(name){
   if(el) el.classList.add('active');
   const btn=document.querySelector(`.tab-btn[onclick="showTab('${name}')"]`);
   if(btn) btn.classList.add('active');
-  if(name==='sotuv'){
-    renderSotuv();
-    renderSalesHist();
-    setTimeout(()=>{const cn=document.getElementById('clientName');if(cn)cn.focus();},50);
-  }
-  else if(name==='ombor'){
-    renderOmbor();
-    updateProductSelects();
-    setTimeout(()=>{const zp=document.getElementById('zProduct');if(zp)zp.focus();},50);
-  }
+  if(name==='sotuv'){renderSotuv();renderSalesHist()}
+  else if(name==='ombor'){renderOmbor();updateProductSelects()}
 }
 
 /* ============================================================
@@ -415,11 +532,7 @@ function clearSotuvInputs(){catalogData.forEach(c=>(c.items||[]).forEach(it=>it.
 
 function doSotuv(){
   const client=document.getElementById('clientName').value.trim();
-  if(!client){
-    alert('Klient ismini kiriting!');
-    document.getElementById('clientName').focus();
-    return;
-  }
+  if(!client){alert('Klient ismini kiriting!');return}
   const items=[];let totalSum=0,totalCost=0;const errs=[];
   catalogData.forEach(c=>(c.items||[]).forEach(it=>{
     const q=Number(it.count)||0;if(q<=0) return;
@@ -430,12 +543,7 @@ function doSotuv(){
     totalSum+=q*pr;totalCost+=q*pp;
   }));
   if(errs.length){alert('❌ Qoldiq yetarli emas:\n\n'+errs.join('\n'));return}
-  if(!items.length){
-    alert('Mahsulot sonini kiriting!');
-    const first=document.querySelector('#sotuvContainer .input-box[data-type="qty"]');
-    if(first) first.focus();
-    return;
-  }
+  if(!items.length){alert('Mahsulot sonini kiriting!');return}
   const profit=totalSum-totalCost;
   if(!confirm(`Sotuvni tasdiqlaysizmi?\n\n👤 ${client}\n💵 Jami: ${totalSum.toLocaleString()} so'm\n💰 Foyda: ${profit.toLocaleString()} so'm`)) return;
 
@@ -448,7 +556,6 @@ function doSotuv(){
   document.getElementById('clientName').value='';
   renderSotuv();renderSalesHist();
   showToast(`✅ Sotuv saqlandi. Foyda: ${profit.toLocaleString()} so'm`);
-  document.getElementById('clientName').focus();
 }
 
 function sendTelegram(){
@@ -510,9 +617,9 @@ function createZakaz(){
   const price=parseFloat(document.getElementById('zPrice').value)||0;
   const partner=document.getElementById('zPartner').value.trim();
 
-  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');document.getElementById('zProduct').focus();return}
-  if(isNaN(qty)||qty<=0){alert('Zakaz miqdorini to\'g\'ri kiriting!');document.getElementById('zQty').focus();return}
-  if(!partner){alert('Ishlab chiqaruvchi nomini kiriting!');document.getElementById('zPartner').focus();return}
+  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');return}
+  if(isNaN(qty)||qty<=0){alert('Zakaz miqdorini to\'g\'ri kiriting!');return}
+  if(!partner){alert('Ishlab chiqaruvchi nomini kiriting!');return}
 
   zakazHistory.push({
     id:Date.now()+Math.random(),
@@ -536,8 +643,8 @@ function receiveYuk(){
   const product=document.getElementById('yProduct').value;
   const qty=parseInt(document.getElementById('yQty').value);
 
-  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');document.getElementById('yProduct').focus();return}
-  if(isNaN(qty)||qty<=0){alert('Kelgan miqdorni to\'g\'ri kiriting!');document.getElementById('yQty').focus();return}
+  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');return}
+  if(isNaN(qty)||qty<=0){alert('Kelgan miqdorni to\'g\'ri kiriting!');return}
 
   const pendings = zakazHistory
     .filter(z => z.product.toLowerCase() === product.toLowerCase() && (Number(z.received)||0) < (Number(z.qty)||0))
@@ -814,7 +921,6 @@ function uploadJSON(event){
         salesHistory=p.salesHistory||[];
         purchaseHistory=p.purchaseHistory||[];
         zakazHistory=p.zakazHistory||[];
-        saveSales();savePurchases();saveZakazs();
       }else{alert('Fayl formati noto\'g\'ri!');return}
       catalogData.forEach(c=>(c.items||[]).forEach(it=>{
         if(it.purchasePrice===undefined) it.purchasePrice=0;
@@ -822,197 +928,125 @@ function uploadJSON(event){
         if(it.stock===undefined) it.stock=0;
         if(it.count===undefined) it.count=0;
       }));
-      saveCatalog();
+      saveCatalog();saveSales();savePurchases();saveZakazs();
       renderSotuv();renderOmbor();renderSalesHist();updateProductSelects();
-      showToast('✅ Baza ochildi');
+      showToast('✅ Baza ochildi va Supabase\'ga yuklandi');
     }catch{alert('Faylni o\'qishda xatolik!')}
   };
   r.readAsText(event.target.files[0]);
 }
 
 /* ============================================================
-   TO'LIQ KLAVIATURA NAVIGATSIYASI (↑ ↓ ← → VA ENTER)
+   KLAVIATURA NAVIGATSIYASI
    ============================================================ */
-function focusAndSelect(el){
-  if(!el) return;
-  el.focus();
-  if(typeof el.select === 'function' && el.tagName === 'INPUT') {
-    el.select();
-  }
-}
+document.addEventListener('keydown',function(e){
+  const t=e.target;
+  if(!t||!t.tagName) return;
 
-document.addEventListener('keydown', function(e){
-  const t = e.target;
-  const key = e.key;
-  const isNavKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key);
+  if(t.classList && t.classList.contains('input-box') && t.dataset.ci!==undefined){
+    const type=t.dataset.type;
+    const allSame=Array.from(document.querySelectorAll(`#sotuvContainer .input-box[data-type="${type}"]`));
+    const idx=allSame.indexOf(t);
 
-  /* 0. Ctrl + Enter -> Istalgan joydan tezkor Sotish */
-  if((e.ctrlKey || e.metaKey) && key === 'Enter'){
-    const sotuvActive = document.getElementById('tab-sotuv').classList.contains('active');
-    if(sotuvActive){
+    if(e.key==='Enter' || e.key==='ArrowDown'){
       e.preventDefault();
-      doSotuv();
-      return;
-    }
-  }
-
-  /* 1. Vkladkalar (Tab) orasida o'tish (← / →) */
-  if((key === 'ArrowLeft' || key === 'ArrowRight') && t.classList && t.classList.contains('tab-btn')){
-    e.preventDefault();
-    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
-    const idx = tabs.indexOf(t);
-    const nextIdx = key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
-    tabs[nextIdx].click();
-    tabs[nextIdx].focus();
-    return;
-  }
-
-  /* Agar fokus input/select/button da bo'lmasa va ←/→ bosilsa, tab o'zgartirish */
-  if((key === 'ArrowLeft' || key === 'ArrowRight') && (!t || t === document.body)){
-    e.preventDefault();
-    const isSotuv = document.getElementById('tab-sotuv').classList.contains('active');
-    showTab(isSotuv ? 'ombor' : 'sotuv');
-    return;
-  }
-
-  if(!t || !t.tagName) return;
-
-  /* 2. SOTUV JADVALIDAGI INPUTLAR (Narx va Soni) */
-  if(t.classList && t.classList.contains('input-box') && t.dataset.ci !== undefined){
-    const type = t.dataset.type; // 'pr' yoki 'qty'
-    const allSame = Array.from(document.querySelectorAll(`#sotuvContainer .input-box[data-type="${type}"]`));
-    const idx = allSame.indexOf(t);
-
-    if(key === 'Enter' || key === 'ArrowDown'){
-      e.preventDefault();
-      if(idx >= 0 && idx < allSame.length - 1){
-        focusAndSelect(allSame[idx + 1]);
+      if(idx>=0 && idx<allSame.length-1){
+        const n=allSame[idx+1];
+        n.focus(); n.select();
       } else {
-        const btn = document.getElementById('btnSell');
+        const btn=document.querySelector('.btn-sell');
         if(btn) btn.focus();
       }
       return;
     }
-    if(key === 'ArrowUp'){
+    if(e.key==='ArrowUp'){
       e.preventDefault();
-      if(idx > 0){
-        focusAndSelect(allSame[idx - 1]);
+      if(idx>0){
+        const p=allSame[idx-1];
+        p.focus(); p.select();
       } else {
-        focusAndSelect(document.getElementById('clientName'));
+        const cn=document.getElementById('clientName');
+        if(cn) cn.focus();
       }
       return;
     }
-    if((key === 'ArrowRight' || key === 'ArrowLeft') && !e.altKey){
-      const row = t.closest('tr');
+    if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
+      const row=t.closest('tr');
       if(row){
-        const targetType = type === 'pr' ? 'qty' : 'pr';
-        const sib = row.querySelector(`.input-box[data-type="${targetType}"]`);
-        if(sib){
-          e.preventDefault();
-          focusAndSelect(sib);
-        }
+        const targetType = type==='pr' ? 'qty' : 'pr';
+        const sib=row.querySelector(`.input-box[data-type="${targetType}"]`);
+        if(sib){ e.preventDefault(); sib.focus(); sib.select(); }
       }
       return;
     }
     return;
   }
 
-  /* 3. KLIENT ISMI VA SOTISH TUGMASI */
-  if(t.id === 'clientName'){
-    if(key === 'Enter' || key === 'ArrowDown'){
-      e.preventDefault();
-      const first = document.querySelector('#sotuvContainer .input-box[data-type="qty"]')
-                 || document.querySelector('#sotuvContainer .input-box');
-      if(first) focusAndSelect(first);
-      else document.getElementById('btnSell').focus();
-      return;
-    }
-    if(key === 'ArrowRight' && t.selectionStart === t.value.length){
-      e.preventDefault();
-      document.getElementById('btnSell').focus();
-      return;
-    }
+  if(t.id==='clientName' && e.key==='Enter'){
+    e.preventDefault();
+    const first=document.querySelector('#sotuvContainer .input-box[data-type="qty"]') 
+             || document.querySelector('#sotuvContainer .input-box');
+    if(first){ first.focus(); first.select(); }
+    return;
   }
 
-  if(t.id === 'btnSell'){
-    if(key === 'ArrowLeft' || key === 'ArrowUp'){
-      e.preventDefault();
-      focusAndSelect(document.getElementById('clientName'));
-      return;
-    }
-    if(key === 'ArrowDown'){
-      e.preventDefault();
-      const first = document.querySelector('#sotuvContainer .input-box[data-type="qty"]');
-      if(first) focusAndSelect(first);
-      return;
-    }
+  if(e.key==='Enter'){
+    if(t.id==='zProduct'){ e.preventDefault(); document.getElementById('zQty').focus(); return; }
+    if(t.id==='zQty'){ e.preventDefault(); document.getElementById('zPrice').focus(); return; }
+    if(t.id==='zPrice'){ e.preventDefault(); document.getElementById('zPartner').focus(); return; }
+    if(t.id==='zPartner'){ e.preventDefault(); createZakaz(); return; }
   }
 
-  /* 4. ZAKAZ BERISH FORMASI (nav-zakaz: select, qty, price, partner, btn) */
-  if(t.classList && t.classList.contains('nav-zakaz')){
-    const fields = Array.from(document.querySelectorAll('.nav-zakaz'));
-    const idx = fields.indexOf(t);
-
-    if(key === 'Enter'){
-      e.preventDefault();
-      if(t.id === 'btnZakaz' || idx === fields.length - 1){
-        createZakaz();
-      } else {
-        focusAndSelect(fields[idx + 1]);
-      }
-      return;
-    }
-    if(key === 'ArrowRight' && !e.altKey){
-      // Text input ichida kursorni oxirida bo'lsa keyingi maydonga o'tadi
-      if(t.type === 'text' && t.selectionStart !== t.value.length) return;
-      e.preventDefault();
-      if(idx < fields.length - 1) focusAndSelect(fields[idx + 1]);
-      return;
-    }
-    if(key === 'ArrowLeft' && !e.altKey){
-      if(t.type === 'text' && t.selectionStart !== 0) return;
-      e.preventDefault();
-      if(idx > 0) focusAndSelect(fields[idx - 1]);
-      return;
-    }
-    if(key === 'ArrowDown' && t.tagName !== 'SELECT'){
-      e.preventDefault();
-      focusAndSelect(document.getElementById('yProduct'));
-      return;
-    }
-  }
-
-  /* 5. YUK QABUL QILISH FORMASI (nav-yuk: select, qty, btn) */
-  if(t.classList && t.classList.contains('nav-yuk')){
-    const fields = Array.from(document.querySelectorAll('.nav-yuk'));
-    const idx = fields.indexOf(t);
-
-    if(key === 'Enter'){
-      e.preventDefault();
-      if(t.id === 'btnYuk' || idx === fields.length - 1){
-        receiveYuk();
-      } else {
-        focusAndSelect(fields[idx + 1]);
-      }
-      return;
-    }
-    if(key === 'ArrowRight' && !e.altKey){
-      e.preventDefault();
-      if(idx < fields.length - 1) focusAndSelect(fields[idx + 1]);
-      return;
-    }
-    if(key === 'ArrowLeft' && !e.altKey){
-      e.preventDefault();
-      if(idx > 0) focusAndSelect(fields[idx - 1]);
-      return;
-    }
-    if(key === 'ArrowUp' && t.tagName !== 'SELECT'){
-      e.preventDefault();
-      focusAndSelect(document.getElementById('zProduct'));
-      return;
-    }
+  if(e.key==='Enter'){
+    if(t.id==='yProduct'){ e.preventDefault(); document.getElementById('yQty').focus(); return; }
+    if(t.id==='yQty'){ e.preventDefault(); receiveYuk(); return; }
   }
 });
+
+/* ============================================================
+   TASHRIF BUYURUVCHILAR HISOBLAGICHI (FOOTER)
+   ============================================================ */
+(function initVisitCounter(){
+  const namespace = "orikzor-bozor-visits";
+  const key = "visits";
+  const countEl = document.getElementById("visit-count");
+  if(!countEl) return;
+
+  const isCounted = sessionStorage.getItem("visited_" + namespace);
+  const url = isCounted
+    ? `https://api.counterapi.dev/v1/${namespace}/${key}`
+    : `https://api.counterapi.dev/v1/${namespace}/${key}/up`;
+
+  function useLocalFallback(){
+    const localKey = "local_visit_count_" + namespace;
+    let current = parseInt(localStorage.getItem(localKey), 10) || 0;
+    if(!isCounted){
+      current += 1;
+      localStorage.setItem(localKey, String(current));
+      sessionStorage.setItem("visited_" + namespace, "true");
+    }
+    countEl.innerText = current.toLocaleString();
+  }
+
+  fetch(url)
+    .then(res => {
+      if(!res.ok) throw new Error("Counter API response error");
+      return res.json();
+    })
+    .then(data => {
+      if(typeof data.count === "number"){
+        countEl.innerText = data.count.toLocaleString();
+        if(!isCounted){
+          sessionStorage.setItem("visited_" + namespace, "true");
+        }
+      } else {
+        useLocalFallback();
+      }
+    })
+    .catch(() => {
+      useLocalFallback();
+    });
+})();
 
 /* ============================================================
    INIT
@@ -1020,10 +1054,7 @@ document.addEventListener('keydown', function(e){
 renderSotuv();
 renderSalesHist();
 updateProductSelects();
-window.addEventListener('DOMContentLoaded', () => {
-  const cn = document.getElementById('clientName');
-  if(cn) cn.focus();
-});
+loadFromSupabase();
 </script>
 </body>
 </html>
