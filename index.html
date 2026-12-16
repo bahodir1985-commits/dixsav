@@ -274,9 +274,12 @@ catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
 }));
 
 /* ============================================================
-   SUPABASE SYNC & STORAGE UTILS
+   SUPABASE SYNC, REALTIME & STORAGE UTILS
    ============================================================ */
 let _syncTimer = null;
+let _realtimeTimer = null;
+let _realtimeChannel = null;
+
 function queueSupabaseSync(){
   if(!sbClient) return;
   setDbStatus("Saqlanmoqda...", "#e67e22");
@@ -308,6 +311,13 @@ async function syncToSupabase(){
     console.error("Supabase tarmoq xatosi:", err);
     setDbStatus("Offline", "#e74c3c");
   }
+}
+
+function isUserTyping(){
+  const active = document.activeElement;
+  if(!active || !active.tagName) return false;
+  const tag = active.tagName.toUpperCase();
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
 async function loadFromSupabase(){
@@ -360,6 +370,35 @@ async function loadFromSupabase(){
     console.error("Supabase yuklash xatosi:", err);
     setDbStatus("Offline", "#e74c3c");
   }
+}
+
+function subscribeRealtime(){
+  if(!sbClient || _realtimeChannel) return;
+
+  _realtimeChannel = sbClient
+    .channel('app-state-realtime')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'app_state',
+        filter: `id=eq.${STORE_ID}`
+      },
+      () => {
+        clearTimeout(_realtimeTimer);
+        _realtimeTimer = setTimeout(() => {
+          if(!isUserTyping()){
+            loadFromSupabase();
+          }
+        }, 250);
+      }
+    )
+    .subscribe((status) => {
+      if(status === 'SUBSCRIBED'){
+        setDbStatus("Ulangan ✓", "#27ae60");
+      }
+    });
 }
 
 function saveCatalog(){
@@ -1055,6 +1094,7 @@ renderSotuv();
 renderSalesHist();
 updateProductSelects();
 loadFromSupabase();
+subscribeRealtime();
 </script>
 </body>
 </html>
