@@ -66,9 +66,20 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;color:#333;marg
 .stat-label{font-size:11px;color:#7f8c8d;text-transform:uppercase;letter-spacing:.5px}
 .stat-value{font-size:20px;font-weight:700;color:var(--accent)}
 
+.search-bar-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-input-wrap{position:relative;flex:1;min-width:220px;display:flex;align-items:center}
+.search-icon{position:absolute;left:14px;font-size:16px;pointer-events:none;opacity:.7}
+.search-input{width:100%;padding:12px 38px 12px 40px;font-size:15px;font-weight:600;color:var(--primary);border:2px solid #dce4ec;border-radius:8px;outline:none;background:#f9fbfd;transition:all .2s}
+.search-input:focus{border-color:#3498db;background:#fff;box-shadow:0 0 0 3px rgba(52,152,219,.18)}
+.search-clear-btn{position:absolute;right:8px;background:#ecf0f1;color:#555;border:none;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;transition:all .15s}
+.search-clear-btn:hover{background:#e74c3c;color:#fff}
+.search-clear-btn.visible{display:flex}
+.search-meta{font-size:13px;font-weight:600;color:#555;white-space:nowrap}
+
 .categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:18px}
 .category-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid var(--border);overflow-x:auto}
 .category-title{font-size:16px;font-weight:700;color:var(--primary);border-bottom:2px solid #3498db;padding-bottom:8px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.category-badge{font-size:12px;font-weight:700;color:#2980b9;background:#eaf4fc;padding:3px 9px;border-radius:999px}
 .product-table{width:100%;border-collapse:collapse;min-width:100%}
 .product-table th{text-align:left;font-size:11px;color:#7f8c8d;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #eee}
 .product-table td{padding:8px 4px;border-bottom:1px solid #f8f9fa;font-size:13px;vertical-align:middle}
@@ -97,7 +108,7 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
 .toast{position:fixed;bottom:20px;right:20px;background:#27ae60;color:#fff;padding:14px 22px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.25);font-weight:600;z-index:9999;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(20px)}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.error{background:#e74c3c}
-.no-results{display:none;text-align:center;padding:30px;background:#fff;border-radius:10px;border:1px solid var(--border);color:#7f8c8d}
+.no-results{display:none;text-align:center;padding:30px;background:#fff;border-radius:10px;border:1px solid var(--border);color:#7f8c8d;margin-bottom:18px}
 
 .section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:25px;margin-bottom:10px}
 .section-header h3{color:#0056b3;margin:0;font-size:18px}
@@ -114,6 +125,7 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
 </head>
 <body>
 <div class="container">
+  <!-- Header with store contact details and keyboard shortcuts -->
   <div class="header">
     <h1>ORIKZOR BOZOR</h1>
     <div class="owner">Bakhodir Programmist</div>
@@ -122,6 +134,7 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
     <div class="kbd-hint">⌨️ <b>↑ ↓</b> — qatorlar orasida · <b>Enter</b> — keyingi qator / tasdiqlash · <b>Tab</b> — keyingi maydon</div>
   </div>
 
+  <!-- Main navigation tabs -->
   <div class="tabs">
     <button class="tab-btn active" onclick="showTab('sotuv')">🛒 Sotuv</button>
     <button class="tab-btn" onclick="showTab('ombor')">📦 Zakaz va Ombor</button>
@@ -135,10 +148,37 @@ details.hist-section[open] summary{border-bottom:1px solid #eee;margin-bottom:12
       <button class="btn btn-clear" onclick="clearSotuvInputs()">Nollash</button>
       <button class="btn btn-telegram" onclick="sendTelegram()">✈️ Telegram</button>
     </div>
+
     <div class="summary-card">
       <div class="summary-title">🛒 Savatcha</div>
       <div class="summary-values"><div class="stat-item"><div class="stat-label">Jami</div><div class="stat-value" id="salesTotal">0 so'm</div></div></div>
     </div>
+
+    <!-- Product search bar replacing placeholder category title -->
+    <div class="search-bar-box" role="search">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="productSearchInput"
+          class="search-input"
+          placeholder="Mahsulot qidirish..."
+          aria-label="Mahsulot qidirish"
+          oninput="handleProductSearch(this.value)"
+          onkeydown="handleSearchKeydown(event)"
+        >
+        <button
+          type="button"
+          id="clearSearchBtn"
+          class="search-clear-btn"
+          title="Qidiruvni tozalash"
+          aria-label="Qidiruvni tozalash"
+          onclick="clearProductSearch()"
+        >✕</button>
+      </div>
+      <div class="search-meta" id="searchCountMeta">0 ta mahsulot</div>
+    </div>
+
     <div class="categories-grid" id="sotuvContainer"></div>
     <div class="no-results" id="sotuvNoResults">📦 Sotuvda mahsulot yo'q. "Zakaz va Ombor" da yuk qabul qiling.</div>
 
@@ -259,26 +299,63 @@ function setDbStatus(text, color){
 }
 
 /* ============================================================
-   STATE
+   STATE & CATALOG NORMALIZATION
    ============================================================ */
-let catalogData=JSON.parse(localStorage.getItem('catalogData'))||[{categoryUz:"1. Yangi Kategoriya",items:[]}];
-let salesHistory=JSON.parse(localStorage.getItem('salesHistory'))||[];
-let zakazHistory=JSON.parse(localStorage.getItem('zakazHistory'))||[];
-let purchaseHistory=JSON.parse(localStorage.getItem('purchaseHistory'))||[];
+const DEFAULT_CATEGORY_LABEL = "Ombor mahsulotlari";
+let searchQuery = "";
 
-catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
-  if(it.purchasePrice===undefined) it.purchasePrice=0;
-  if(it.price===undefined) it.price=0;
-  if(it.stock===undefined) it.stock=0;
-  if(it.count===undefined) it.count=0;
-}));
+/**
+ * Normalizes legacy placeholder category names so "1. Yangi Kategoriya"
+ * is never displayed in the UI or stored as a placeholder label.
+ */
+function sanitizeCategoryLabel(label){
+  const trimmed = (label || "").trim();
+  if(!trimmed || /^1\.\s*yangi\s*kategoriya$/i.test(trimmed) || /^yangi\s*kategoriya$/i.test(trimmed)){
+    return DEFAULT_CATEGORY_LABEL;
+  }
+  return trimmed;
+}
+
+function normalizeCatalogStructure(rawCatalog){
+  const list = Array.isArray(rawCatalog) && rawCatalog.length
+    ? rawCatalog
+    : [{ categoryUz: DEFAULT_CATEGORY_LABEL, items: [] }];
+
+  return list.map(cat => ({
+    categoryUz: sanitizeCategoryLabel(cat && cat.categoryUz),
+    items: Array.isArray(cat && cat.items) ? cat.items.map(it => ({
+      ...it,
+      purchasePrice: Number(it && it.purchasePrice) || 0,
+      price: Number(it && it.price) || 0,
+      stock: Number(it && it.stock) || 0,
+      count: Number(it && it.count) || 0
+    })) : []
+  }));
+}
+
+let catalogData = normalizeCatalogStructure(JSON.parse(localStorage.getItem('catalogData') || 'null'));
+let salesHistory = JSON.parse(localStorage.getItem('salesHistory')) || [];
+let zakazHistory = JSON.parse(localStorage.getItem('zakazHistory')) || [];
+let purchaseHistory = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
 
 /* ============================================================
    SUPABASE SYNC, REALTIME & STORAGE UTILS
    ============================================================ */
 let _syncTimer = null;
-let _realtimeTimer = null;
+let _pollTimer = null;
 let _realtimeChannel = null;
+
+function isWebSocketAllowed(){
+  try {
+    if(typeof window === 'undefined' || typeof window.WebSocket !== 'function') return false;
+    const href = window.location && window.location.href ? window.location.href : '';
+    const proto = window.location && window.location.protocol ? window.location.protocol : '';
+    if(href.includes('scf.usercontent.goog') || proto === 'blob:' || proto === 'about:') return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function queueSupabaseSync(){
   if(!sbClient) return;
@@ -305,7 +382,7 @@ async function syncToSupabase(){
       console.error("Supabase saqlash xatosi:", error.message);
       setDbStatus("Offline (xato)", "#e74c3c");
     } else {
-      setDbStatus("Ulangan ✓", "#27ae60");
+      setDbStatus(isWebSocketAllowed() ? "Ulangan ✓" : "Ulangan (HTTP ✓)", "#27ae60");
     }
   } catch(err){
     console.error("Supabase tarmoq xatosi:", err);
@@ -339,24 +416,116 @@ async function loadFromSupabase(){
     }
 
     if(data){
-      catalogData = Array.isArray(data.catalog) && data.catalog.length
-        ? data.catalog
-        : [{categoryUz:"1. Yangi Kategoriya",items:[]}];
+      catalogData = normalizeCatalogStructure(data.catalog);
       salesHistory = Array.isArray(data.sales_history) ? data.sales_history : [];
       zakazHistory = Array.isArray(data.zakaz_history) ? data.zakaz_history : [];
       purchaseHistory = Array.isArray(data.purchase_history) ? data.purchase_history : [];
 
-      catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
-        if(it.purchasePrice===undefined) it.purchasePrice=0;
-        if(it.price===undefined) it.price=0;
-        if(it.stock===undefined) it.stock=0;
-        if(it.count===undefined) it.count=0;
-      }));
+      localStorage.setItem('catalogData', JSON.stringify(catalogData));
+      localStorage.setItem('salesHistory', JSON.stringify(salesHistory));
+      localStorage.setItem('zakazHistory', JSON.stringify(zakazHistory));
+      localStorage.setItem('purchaseHistory', JSON.stringify(purchaseHistory));
 
-      localStorage.setItem('catalogData',JSON.stringify(catalogData));
-      localStorage.setItem('salesHistory',JSON.stringify(salesHistory));
-      localStorage.setItem('zakazHistory',JSON.stringify(zakazHistory));
-      localStorage.setItem('purchaseHistory',JSON.stringify(purchaseHistory));
+      renderSotuv();
+      renderSalesHist();
+      renderOmbor();
+      updateProductSelects();
+      setDbStatus(isWebSocketAllowed() ? "Ulangan ✓" : "Ulangan (HTTP ✓)", "#27ae60");
+    } else {
+      await syncToSupabase();
+    }
+  } catch(err){
+    console.error("Supabase yuklash xatosi:", err);
+    setDbStatus("Offline", "#e74c3c");
+  }
+}
+
+function startHttpPollingFallback(){
+  if(_pollTimer) clearInterval(_pollTimer);
+  _pollTimer = setInterval(() => {
+    if(!isUserTyping() && document.visibilityState !== 'hidden'){
+      loadFromSupabase();
+    }
+  }, 15000);
+}
+
+function subscribeRealtime(){
+  if(!sbClient) return;
+
+  if(!isWebSocketAllowed()){
+    setDbStatus("Ulangan (HTTP ✓)", "#27ae60");
+    startHttpPollingFallback();
+    return;
+  }
+
+  if(_realtimeChannel) return;
+
+  try {
+    _realtimeChannel = sbClient
+      .channel('app-state-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'app_state',
+          filter: `id=eq.${STORE_ID}`
+        },
+        () => {
+          if(!isUserTyping()){
+            loadFromSupabase();
+          }
+        }
+      )
+      .subscribe((status) => {
+        if(status === 'SUBSCRIBED'){
+          setDbStatus("Ulangan ✓", "#27ae60");
+        } else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){
+          setDbStatus("Ulangan (HTTP ✓)", "#27ae60");
+          startHttpPollingFallback();
+        }
+      });
+  } catch {
+    setDbStatus("Ulangan (HTTP ✓)", "#27ae60");
+    startHttpPollingFallback();
+  }
+}
+
+function isUserTyping(){
+  const active = document.activeElement;
+  if(!active || !active.tagName) return false;
+  const tag = active.tagName.toUpperCase();
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+async function loadFromSupabase(){
+  if(!sbClient){
+    setDbStatus("Faqat lokal", "#7f8c8d");
+    return;
+  }
+  try {
+    const { data, error } = await sbClient
+      .from("app_state")
+      .select("*")
+      .eq("id", STORE_ID)
+      .maybeSingle();
+
+    if(error){
+      console.error("Supabase o'qish xatosi:", error.message);
+      setDbStatus("Xato: " + error.message, "#e74c3c");
+      return;
+    }
+
+    if(data){
+      catalogData = normalizeCatalogStructure(data.catalog);
+      salesHistory = Array.isArray(data.sales_history) ? data.sales_history : [];
+      zakazHistory = Array.isArray(data.zakaz_history) ? data.zakaz_history : [];
+      purchaseHistory = Array.isArray(data.purchase_history) ? data.purchase_history : [];
+
+      localStorage.setItem('catalogData', JSON.stringify(catalogData));
+      localStorage.setItem('salesHistory', JSON.stringify(salesHistory));
+      localStorage.setItem('zakazHistory', JSON.stringify(zakazHistory));
+      localStorage.setItem('purchaseHistory', JSON.stringify(purchaseHistory));
 
       renderSotuv();
       renderSalesHist();
@@ -402,50 +571,54 @@ function subscribeRealtime(){
 }
 
 function saveCatalog(){
-  localStorage.setItem('catalogData',JSON.stringify(catalogData));
+  catalogData = normalizeCatalogStructure(catalogData);
+  localStorage.setItem('catalogData', JSON.stringify(catalogData));
   queueSupabaseSync();
 }
 function saveSales(){
-  localStorage.setItem('salesHistory',JSON.stringify(salesHistory));
+  localStorage.setItem('salesHistory', JSON.stringify(salesHistory));
   queueSupabaseSync();
 }
 function saveZakazs(){
-  localStorage.setItem('zakazHistory',JSON.stringify(zakazHistory));
+  localStorage.setItem('zakazHistory', JSON.stringify(zakazHistory));
   queueSupabaseSync();
 }
 function savePurchases(){
-  localStorage.setItem('purchaseHistory',JSON.stringify(purchaseHistory));
+  localStorage.setItem('purchaseHistory', JSON.stringify(purchaseHistory));
   queueSupabaseSync();
 }
 
-function showToast(msg,isErr){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.className='toast show'+(isErr?' error':'');
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' error' : '');
   clearTimeout(window._tt);
-  window._tt=setTimeout(()=>{t.className='toast'+(isErr?' error':'')},3000);
+  window._tt = setTimeout(() => {
+    t.className = 'toast' + (isErr ? ' error' : '');
+  }, 3000);
 }
 
 function updateProductSelects(){
-  const zSel=document.getElementById('zProduct');
-  const ySel=document.getElementById('yProduct');
+  const zSel = document.getElementById('zProduct');
+  const ySel = document.getElementById('yProduct');
   if(!zSel || !ySel) return;
 
-  const zVal = zSel.value; 
+  const zVal = zSel.value;
   const yVal = ySel.value;
-  
-  const seen=new Set();
-  let opts='<option value="">-- Mahsulotni tanlang --</option>';
-  
-  catalogData.forEach(c=>{
-    (c.items||[]).forEach(it=>{
-      const n=(it.uz||'').trim();
+
+  const seen = new Set();
+  let opts = '<option value="">-- Mahsulotni tanlang --</option>';
+
+  catalogData.forEach(c => {
+    (c.items || []).forEach(it => {
+      const n = (it.uz || '').trim();
       if(n && !seen.has(n.toLowerCase())){
         seen.add(n.toLowerCase());
-        opts+=`<option value="${n}">${n}</option>`;
+        opts += `<option value="${n}">${n}</option>`;
       }
     });
   });
-  
+
   zSel.innerHTML = opts;
   ySel.innerHTML = opts;
 
@@ -454,39 +627,39 @@ function updateProductSelects(){
 }
 
 function findProductInCatalog(name){
-  const nm=(name||'').trim().toLowerCase();
+  const nm = (name || '').trim().toLowerCase();
   for(const cat of catalogData){
-    for(const it of (cat.items||[])){
-      if((it.uz||'').trim().toLowerCase()===nm) return it;
+    for(const it of (cat.items || [])){
+      if((it.uz || '').trim().toLowerCase() === nm) return it;
     }
   }
   return null;
 }
 
-function ensureProductInCatalog(name,purchasePrice,stock){
-  let it=findProductInCatalog(name);
+function ensureProductInCatalog(name, purchasePrice, stock){
+  let it = findProductInCatalog(name);
   if(it){
-    if(purchasePrice>0) it.purchasePrice=purchasePrice;
-    if(stock>0) it.stock=(Number(it.stock)||0)+stock;
+    if(purchasePrice > 0) it.purchasePrice = purchasePrice;
+    if(stock > 0) it.stock = (Number(it.stock) || 0) + stock;
     return it;
   }
-  if(!catalogData.length) catalogData.push({categoryUz:"1. Yangi Kategoriya",items:[]});
-  const newIt={uz:name.trim(),purchasePrice:purchasePrice||0,price:0,stock:stock||0,count:0};
+  if(!catalogData.length) catalogData.push({ categoryUz: DEFAULT_CATEGORY_LABEL, items: [] });
+  const newIt = { uz: name.trim(), purchasePrice: purchasePrice || 0, price: 0, stock: stock || 0, count: 0 };
   catalogData[0].items.push(newIt);
   return newIt;
 }
 
-function matchPurchaseToZakaz(productName,qty){
-  let remaining=qty;
-  const pendings=zakazHistory
-    .filter(z=>z.product===productName&&(Number(z.received)||0)<(Number(z.qty)||0))
-    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+function matchPurchaseToZakaz(productName, qty){
+  let remaining = qty;
+  const pendings = zakazHistory
+    .filter(z => z.product === productName && (Number(z.received) || 0) < (Number(z.qty) || 0))
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
   for(const z of pendings){
-    if(remaining<=0) break;
-    const need=(Number(z.qty)||0)-(Number(z.received)||0);
-    const give=Math.min(need,remaining);
-    z.received=(Number(z.received)||0)+give;
-    remaining-=give;
+    if(remaining <= 0) break;
+    const need = (Number(z.qty) || 0) - (Number(z.received) || 0);
+    const give = Math.min(need, remaining);
+    z.received = (Number(z.received) || 0) + give;
+    remaining -= give;
   }
 }
 
@@ -494,30 +667,75 @@ function matchPurchaseToZakaz(productName,qty){
    TABS
    ============================================================ */
 function showTab(name){
-  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  const el=document.getElementById('tab-'+name);
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('tab-' + name);
   if(el) el.classList.add('active');
-  const btn=document.querySelector(`.tab-btn[onclick="showTab('${name}')"]`);
+  const btn = document.querySelector(`.tab-btn[onclick="showTab('${name}')"]`);
   if(btn) btn.classList.add('active');
-  if(name==='sotuv'){renderSotuv();renderSalesHist()}
-  else if(name==='ombor'){renderOmbor();updateProductSelects()}
+  if(name === 'sotuv'){ renderSotuv(); renderSalesHist(); }
+  else if(name === 'ombor'){ renderOmbor(); updateProductSelects(); }
 }
 
 /* ============================================================
-   SOTUV
+   SOTUV & PRODUCT SEARCH
    ============================================================ */
-function renderSotuv(){
-  const container=document.getElementById('sotuvContainer');
-  const noRes=document.getElementById('sotuvNoResults');
-  let html='',idx=0,hasAny=false;
+function handleProductSearch(value){
+  searchQuery = (value || "").trim().toLowerCase();
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if(clearBtn){
+    clearBtn.classList.toggle("visible", searchQuery.length > 0);
+  }
+  renderSotuv();
+}
 
-  catalogData.forEach((cat,ci)=>{
-    const inStock=[];
-    (cat.items||[]).forEach((it,ii)=>{if((Number(it.stock)||0)>0) inStock.push({it,ii})});
-    if(!inStock.length) return;
-    hasAny=true;
-    html+=`<div class="category-card"><div class="category-title">${cat.categoryUz}</div>
+function clearProductSearch(){
+  const input = document.getElementById("productSearchInput");
+  if(input){
+    input.value = "";
+    input.focus();
+  }
+  handleProductSearch("");
+}
+
+function handleSearchKeydown(e){
+  if(e.key === "Escape"){
+    e.preventDefault();
+    clearProductSearch();
+  } else if(e.key === "Enter"){
+    const firstInput = document.querySelector('#sotuvContainer .input-box[data-type="qty"]')
+      || document.querySelector('#sotuvContainer .input-box');
+    if(firstInput){
+      e.preventDefault();
+      firstInput.focus();
+      firstInput.select();
+    }
+  }
+}
+
+function renderSotuv(){
+  const container = document.getElementById('sotuvContainer');
+  const noRes = document.getElementById('sotuvNoResults');
+  const metaEl = document.getElementById('searchCountMeta');
+  let html = '', idx = 0, totalInStock = 0, matchedCount = 0;
+
+  catalogData.forEach((cat, ci) => {
+    const inStockAll = [];
+    (cat.items || []).forEach((it, ii) => {
+      if((Number(it.stock) || 0) > 0){
+        totalInStock++;
+        const nameLower = (it.uz || '').toLowerCase();
+        if(!searchQuery || nameLower.includes(searchQuery)){
+          inStockAll.push({ it, ii });
+        }
+      }
+    });
+
+    if(!inStockAll.length) return;
+    matchedCount += inStockAll.length;
+
+    const catHeading = sanitizeCategoryLabel(cat.categoryUz);
+    html += `<div class="category-card"><div class="category-title"><span>${catHeading}</span><span class="category-badge">${inStockAll.length} ta</span></div>
       <table class="product-table"><thead><tr>
         <th class="product-number">№</th><th>Mahsulot</th>
         <th style="width:75px">Narx</th>
@@ -525,153 +743,204 @@ function renderSotuv(){
         <th style="text-align:right;width:90px">Jami</th>
         <th style="text-align:center;width:65px">Qoldiq</th>
       </tr></thead><tbody>`;
-    inStock.forEach(({it,ii})=>{
+
+    inStockAll.forEach(({ it, ii }) => {
       idx++;
-      const st=Number(it.stock)||0,pr=Number(it.price)||0,c=Number(it.count)||0;
-      const sum=pr*c,remain=st-c;
-      html+=`<tr>
+      const st = Number(it.stock) || 0;
+      const pr = Number(it.price) || 0;
+      const c = Number(it.count) || 0;
+      const sum = pr * c;
+      const remain = st - c;
+      html += `<tr>
         <td class="product-number">${idx}</td>
         <td class="product-name">${it.uz}</td>
-        <td><input type="number" min="0" value="${pr||''}" placeholder="0" class="input-box" data-ci="${ci}" data-ii="${ii}" data-type="pr" oninput="updateSalePr(${ci},${ii},this.value)"></td>
-        <td><input type="number" min="0" max="${st}" value="${c||''}" placeholder="0" class="input-box" data-ci="${ci}" data-ii="${ii}" data-type="qty" oninput="updateSaleQty(${ci},${ii},this.value)"></td>
+        <td><input type="number" min="0" value="${pr || ''}" placeholder="0" class="input-box" data-ci="${ci}" data-ii="${ii}" data-type="pr" oninput="updateSalePr(${ci},${ii},this.value)"></td>
+        <td><input type="number" min="0" max="${st}" value="${c || ''}" placeholder="0" class="input-box" data-ci="${ci}" data-ii="${ii}" data-type="qty" oninput="updateSaleQty(${ci},${ii},this.value)"></td>
         <td class="row-sum" id="ss_${ci}_${ii}">${sum.toLocaleString()}</td>
-        <td style="text-align:center;font-weight:bold;color:${remain<0?'#e74c3c':'#27ae60'}" id="sr_${ci}_${ii}">${remain}</td>
+        <td style="text-align:center;font-weight:bold;color:${remain < 0 ? '#e74c3c' : '#27ae60'}" id="sr_${ci}_${ii}">${remain}</td>
       </tr>`;
     });
-    html+=`</tbody></table></div>`;
+    html += `</tbody></table></div>`;
   });
 
-  if(!hasAny){container.innerHTML='';if(noRes)noRes.style.display='block'}
-  else{container.innerHTML=html;if(noRes)noRes.style.display='none'}
+  if(metaEl){
+    metaEl.textContent = searchQuery
+      ? `${matchedCount} / ${totalInStock} ta mos mahsulot`
+      : `${totalInStock} ta mahsulot`;
+  }
+
+  if(!matchedCount){
+    container.innerHTML = '';
+    if(noRes){
+      noRes.style.display = 'block';
+      noRes.innerHTML = searchQuery
+        ? `🔍 "<b>${searchQuery}</b>" bo'yicha mahsulot topilmadi. <button type="button" class="btn btn-info" style="margin-left:8px;padding:6px 12px;font-size:12px" onclick="clearProductSearch()">Qidiruvni tozalash</button>`
+        : `📦 Sotuvda mahsulot yo'q. "Zakaz va Ombor" da yuk qabul qiling.`;
+    }
+  } else {
+    container.innerHTML = html;
+    if(noRes) noRes.style.display = 'none';
+  }
   calcSalesTotal();
 }
 
-function updateSalePr(ci,ii,v){
-  catalogData[ci].items[ii].price=parseFloat(v)||0;saveCatalog();
-  const it=catalogData[ci].items[ii],c=Number(it.count)||0,pr=Number(it.price)||0;
-  const s=document.getElementById(`ss_${ci}_${ii}`);if(s)s.innerText=(c*pr).toLocaleString();
+function updateSalePr(ci, ii, v){
+  catalogData[ci].items[ii].price = parseFloat(v) || 0;
+  saveCatalog();
+  const it = catalogData[ci].items[ii];
+  const c = Number(it.count) || 0;
+  const pr = Number(it.price) || 0;
+  const s = document.getElementById(`ss_${ci}_${ii}`);
+  if(s) s.innerText = (c * pr).toLocaleString();
   calcSalesTotal();
 }
-function updateSaleQty(ci,ii,v){
-  catalogData[ci].items[ii].count=parseFloat(v)||0;saveCatalog();
-  const it=catalogData[ci].items[ii],st=Number(it.stock)||0,pr=Number(it.price)||0,c=Number(it.count)||0;
-  const r=st-c;
-  const s=document.getElementById(`ss_${ci}_${ii}`),rr=document.getElementById(`sr_${ci}_${ii}`);
-  if(s)s.innerText=(pr*c).toLocaleString();
-  if(rr){rr.innerText=r;rr.style.color=r<0?'#e74c3c':'#27ae60'}
+
+function updateSaleQty(ci, ii, v){
+  catalogData[ci].items[ii].count = parseFloat(v) || 0;
+  saveCatalog();
+  const it = catalogData[ci].items[ii];
+  const st = Number(it.stock) || 0;
+  const pr = Number(it.price) || 0;
+  const c = Number(it.count) || 0;
+  const r = st - c;
+  const s = document.getElementById(`ss_${ci}_${ii}`);
+  const rr = document.getElementById(`sr_${ci}_${ii}`);
+  if(s) s.innerText = (pr * c).toLocaleString();
+  if(rr){ rr.innerText = r; rr.style.color = r < 0 ? '#e74c3c' : '#27ae60'; }
   calcSalesTotal();
 }
+
 function calcSalesTotal(){
-  let t=0;catalogData.forEach(c=>(c.items||[]).forEach(it=>{
-    const cnt=Number(it.count)||0;if(cnt>0) t+=cnt*(Number(it.price)||0);
+  let t = 0;
+  catalogData.forEach(c => (c.items || []).forEach(it => {
+    const cnt = Number(it.count) || 0;
+    if(cnt > 0) t += cnt * (Number(it.price) || 0);
   }));
-  const el=document.getElementById('salesTotal');if(el)el.innerText=t.toLocaleString()+' so\'m';
+  const el = document.getElementById('salesTotal');
+  if(el) el.innerText = t.toLocaleString() + ' so\'m';
 }
-function clearSotuvInputs(){catalogData.forEach(c=>(c.items||[]).forEach(it=>it.count=0));saveCatalog();renderSotuv()}
+
+function clearSotuvInputs(){
+  catalogData.forEach(c => (c.items || []).forEach(it => it.count = 0));
+  saveCatalog();
+  renderSotuv();
+}
 
 function doSotuv(){
-  const client=document.getElementById('clientName').value.trim();
-  if(!client){alert('Klient ismini kiriting!');return}
-  const items=[];let totalSum=0,totalCost=0;const errs=[];
-  catalogData.forEach(c=>(c.items||[]).forEach(it=>{
-    const q=Number(it.count)||0;if(q<=0) return;
-    const st=Number(it.stock)||0;
-    if(q>st){errs.push(`"${it.uz}" — qoldiq: ${st}, so'ralgan: ${q}`);return}
-    const pr=Number(it.price)||0,pp=Number(it.purchasePrice)||0;
-    items.push({name:it.uz,qty:q,price:pr,purchasePrice:pp,sum:q*pr,cost:q*pp,profit:q*(pr-pp)});
-    totalSum+=q*pr;totalCost+=q*pp;
+  const client = document.getElementById('clientName').value.trim();
+  if(!client){ showToast('Klient ismini kiriting!', true); document.getElementById('clientName').focus(); return; }
+  const items = [];
+  let totalSum = 0, totalCost = 0;
+  const errs = [];
+  catalogData.forEach(c => (c.items || []).forEach(it => {
+    const q = Number(it.count) || 0;
+    if(q <= 0) return;
+    const st = Number(it.stock) || 0;
+    if(q > st){ errs.push(`"${it.uz}" — qoldiq: ${st}, so'ralgan: ${q}`); return; }
+    const pr = Number(it.price) || 0, pp = Number(it.purchasePrice) || 0;
+    items.push({ name: it.uz, qty: q, price: pr, purchasePrice: pp, sum: q * pr, cost: q * pp, profit: q * (pr - pp) });
+    totalSum += q * pr;
+    totalCost += q * pp;
   }));
-  if(errs.length){alert('❌ Qoldiq yetarli emas:\n\n'+errs.join('\n'));return}
-  if(!items.length){alert('Mahsulot sonini kiriting!');return}
-  const profit=totalSum-totalCost;
-  if(!confirm(`Sotuvni tasdiqlaysizmi?\n\n👤 ${client}\n💵 Jami: ${totalSum.toLocaleString()} so'm\n💰 Foyda: ${profit.toLocaleString()} so'm`)) return;
+  if(errs.length){ showToast('❌ Qoldiq yetarli emas: ' + errs.join(', '), true); return; }
+  if(!items.length){ showToast('Mahsulot sonini kiriting!', true); return; }
+  const profit = totalSum - totalCost;
 
-  catalogData.forEach(c=>(c.items||[]).forEach(it=>{
-    const q=Number(it.count)||0;
-    if(q>0){it.stock=Math.max(0,(Number(it.stock)||0)-q);it.count=0}
+  catalogData.forEach(c => (c.items || []).forEach(it => {
+    const q = Number(it.count) || 0;
+    if(q > 0){ it.stock = Math.max(0, (Number(it.stock) || 0) - q); it.count = 0; }
   }));
-  salesHistory.push({id:Date.now(),date:new Date().toLocaleString('uz-UZ'),client,items,totalSum,totalCost,totalProfit:profit});
-  saveSales();saveCatalog();
-  document.getElementById('clientName').value='';
-  renderSotuv();renderSalesHist();
-  showToast(`✅ Sotuv saqlandi. Foyda: ${profit.toLocaleString()} so'm`);
+  salesHistory.push({ id: Date.now(), date: new Date().toLocaleString('uz-UZ'), client, items, totalSum, totalCost, totalProfit: profit });
+  saveSales();
+  saveCatalog();
+  document.getElementById('clientName').value = '';
+  renderSotuv();
+  renderSalesHist();
+  showToast(`✅ Sotuv saqlandi (${client}). Foyda: ${profit.toLocaleString()} so'm`);
 }
 
 function sendTelegram(){
-  const lines=[];let total=0,n=1;
-  catalogData.forEach(c=>(c.items||[]).forEach(it=>{
-    const cnt=Number(it.count)||0;
-    if(cnt>0){const s=cnt*(Number(it.price)||0);total+=s;lines.push(`${n}. ${it.uz} — ${cnt} x ${(Number(it.price)||0).toLocaleString()} = ${s.toLocaleString()} so'm`);n++}
+  const lines = [];
+  let total = 0, n = 1;
+  catalogData.forEach(c => (c.items || []).forEach(it => {
+    const cnt = Number(it.count) || 0;
+    if(cnt > 0){
+      const s = cnt * (Number(it.price) || 0);
+      total += s;
+      lines.push(`${n}. ${it.uz} — ${cnt} x ${(Number(it.price) || 0).toLocaleString()} = ${s.toLocaleString()} so'm`);
+      n++;
+    }
   }));
-  if(!lines.length){alert('Mahsulot sonini kiriting!');return}
-  const client=document.getElementById('clientName').value.trim();
-  const d=new Date().toLocaleDateString('uz-UZ');
-  let m='📋 BUYURTMA\n';if(client)m+=`👤 ${client}\n`;
-  m+=`\n${lines.join('\n')}\n\n----------------\n💵 Jami: ${total.toLocaleString()} so'm\n📅 ${d}\n\nORIKZOR BOZOR (Bakhodir Programmist)\n📞 +998886523155\n✈️ @bakhodir1985`;
-  window.open(`https://t.me/share/url?url=${encodeURIComponent(m)}`,'_blank');
+  if(!lines.length){ showToast('Mahsulot sonini kiriting!', true); return; }
+  const client = document.getElementById('clientName').value.trim();
+  const d = new Date().toLocaleDateString('uz-UZ');
+  let m = '📋 BUYURTMA\n';
+  if(client) m += `👤 ${client}\n`;
+  m += `\n${lines.join('\n')}\n\n----------------\n💵 Jami: ${total.toLocaleString()} so'm\n📅 ${d}\n\nORIKZOR BOZOR (Bakhodir Programmist)\n📞 +998886523155\n✈️ @bakhodir1985`;
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(m)}`, '_blank');
 }
 
 /* ============================================================
    ZAKAZ VA OMBOR
    ============================================================ */
 function addNewProduct(){
-  const name=prompt("Yangi mahsulot nomini kiriting:");
-  if(name===null) return;
-  if(!name.trim()) { alert("Mahsulot nomi bo'sh bo'lishi mumkin emas!"); return; }
-  const nm=name.trim();
-  
+  const name = prompt("Yangi mahsulot nomini kiriting:");
+  if(name === null) return;
+  if(!name.trim()){ showToast("Mahsulot nomi bo'sh bo'lishi mumkin emas!", true); return; }
+  const nm = name.trim();
+
   if(findProductInCatalog(nm)){
-    alert("Bunday nomli mahsulot allaqachon mavjud!");
+    showToast("Bunday nomli mahsulot allaqachon mavjud!", true);
     return;
   }
 
-  const priceStr=prompt("Sotish narxini kiriting (so'm):","0");
-  if(priceStr===null) return;
-  const price=parseFloat(priceStr)||0;
+  const priceStr = prompt("Sotish narxini kiriting (so'm):", "0");
+  if(priceStr === null) return;
+  const price = parseFloat(priceStr) || 0;
 
-  const stockStr=prompt("Boshlang'ich ostatkani kiriting (nechta bor):","0");
-  if(stockStr===null) return;
-  const stock=parseInt(stockStr)||0;
+  const stockStr = prompt("Boshlang'ich ostatkani kiriting (nechta bor):", "0");
+  if(stockStr === null) return;
+  const stock = parseInt(stockStr, 10) || 0;
 
-  if(!catalogData.length) catalogData.push({categoryUz:"1. Yangi Kategoriya",items:[]});
-  catalogData[0].items.push({uz:nm,purchasePrice:0,price:price,stock:stock,count:0});
-  
+  if(!catalogData.length) catalogData.push({ categoryUz: DEFAULT_CATEGORY_LABEL, items: [] });
+  catalogData[0].items.push({ uz: nm, purchasePrice: 0, price: price, stock: stock, count: 0 });
+
   saveCatalog();
   renderOmbor();
   renderSotuv();
-  updateProductSelects(); 
-  
+  updateProductSelects();
+
   const zSel = document.getElementById('zProduct');
   if(zSel){
     zSel.value = nm;
     zSel.focus();
   }
-  
+
   showToast(`✅ "${nm}" qo'shildi va ro'yxatga tushdi!`);
 }
 
 function createZakaz(){
-  const product=document.getElementById('zProduct').value;
-  const qty=parseInt(document.getElementById('zQty').value);
-  const price=parseFloat(document.getElementById('zPrice').value)||0;
-  const partner=document.getElementById('zPartner').value.trim();
+  const product = document.getElementById('zProduct').value;
+  const qty = parseInt(document.getElementById('zQty').value, 10);
+  const price = parseFloat(document.getElementById('zPrice').value) || 0;
+  const partner = document.getElementById('zPartner').value.trim();
 
-  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');return}
-  if(isNaN(qty)||qty<=0){alert('Zakaz miqdorini to\'g\'ri kiriting!');return}
-  if(!partner){alert('Ishlab chiqaruvchi nomini kiriting!');return}
+  if(!product){ showToast("Mahsulotni ro'yxatdan tanlang!", true); return; }
+  if(isNaN(qty) || qty <= 0){ showToast("Zakaz miqdorini to'g'ri kiriting!", true); return; }
+  if(!partner){ showToast("Ishlab chiqaruvchi nomini kiriting!", true); return; }
 
   zakazHistory.push({
-    id:Date.now()+Math.random(),
-    date:new Date().toLocaleString('uz-UZ'),
-    product, qty, purchasePrice:price,
-    manufacturer:partner, received:0
+    id: Date.now() + Math.random(),
+    date: new Date().toLocaleString('uz-UZ'),
+    product, qty, purchasePrice: price,
+    manufacturer: partner, received: 0
   });
   saveZakazs();
 
-  document.getElementById('zProduct').value='';
-  document.getElementById('zQty').value='';
-  document.getElementById('zPrice').value='';
-  document.getElementById('zPartner').value='';
+  document.getElementById('zProduct').value = '';
+  document.getElementById('zQty').value = '';
+  document.getElementById('zPrice').value = '';
+  document.getElementById('zPartner').value = '';
 
   renderOmbor();
   showToast(`✅ Zakaz qayd etildi: ${product} × ${qty}`);
@@ -679,42 +948,44 @@ function createZakaz(){
 }
 
 function receiveYuk(){
-  const product=document.getElementById('yProduct').value;
-  const qty=parseInt(document.getElementById('yQty').value);
+  const product = document.getElementById('yProduct').value;
+  const qty = parseInt(document.getElementById('yQty').value, 10);
 
-  if(!product){alert('Mahsulotni ro\'yxatdan tanlang!');return}
-  if(isNaN(qty)||qty<=0){alert('Kelgan miqdorni to\'g\'ri kiriting!');return}
+  if(!product){ showToast("Mahsulotni ro'yxatdan tanlang!", true); return; }
+  if(isNaN(qty) || qty <= 0){ showToast("Kelgan miqdorni to'g'ri kiriting!", true); return; }
 
   const pendings = zakazHistory
-    .filter(z => z.product.toLowerCase() === product.toLowerCase() && (Number(z.received)||0) < (Number(z.qty)||0))
-    .sort((a,b) => new Date(a.date) - new Date(b.date));
+    .filter(z => z.product.toLowerCase() === product.toLowerCase() && (Number(z.received) || 0) < (Number(z.qty) || 0))
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-  let partnerName = 'Zakazsiz (Katalog)';
+  let partnerName = 'Zakazsiz (Ombor)';
   let autoPrice = 0;
 
   const catItem = findProductInCatalog(product);
   if(catItem) autoPrice = Number(catItem.purchasePrice) || 0;
 
   if(pendings.length > 0){
-    partnerName = pendings[0].manufacturer || 'Noma\'lum';
+    partnerName = pendings[0].manufacturer || "Noma'lum";
     if(pendings[0].purchasePrice) autoPrice = Number(pendings[0].purchasePrice);
   }
 
   ensureProductInCatalog(product, autoPrice, qty);
   matchPurchaseToZakaz(product, qty);
-  
+
   purchaseHistory.push({
-    id:Date.now(),
-    date:new Date().toLocaleString('uz-UZ'),
-    supplier:partnerName,
-    items:[{name:product,qty,purchasePrice:autoPrice,sum:qty*autoPrice}],
-    totalSum:qty*autoPrice
+    id: Date.now(),
+    date: new Date().toLocaleString('uz-UZ'),
+    supplier: partnerName,
+    items: [{ name: product, qty, purchasePrice: autoPrice, sum: qty * autoPrice }],
+    totalSum: qty * autoPrice
   });
 
-  saveCatalog();savePurchases();saveZakazs();
+  saveCatalog();
+  savePurchases();
+  saveZakazs();
 
-  document.getElementById('yProduct').value='';
-  document.getElementById('yQty').value='';
+  document.getElementById('yProduct').value = '';
+  document.getElementById('yQty').value = '';
 
   renderOmbor();
   renderSotuv();
@@ -723,148 +994,149 @@ function receiveYuk(){
 }
 
 function renderOmbor(){
-  const summaryBody=document.getElementById('omborSummaryBody');
-  const historyBody=document.getElementById('omborHistoryBody');
-  if(!summaryBody||!historyBody) return;
+  const summaryBody = document.getElementById('omborSummaryBody');
+  const historyBody = document.getElementById('omborHistoryBody');
+  if(!summaryBody || !historyBody) return;
 
-  const productData={};
-  catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
-    const n=(it.uz||'').trim();
+  const productData = {};
+  catalogData.forEach(cat => (cat.items || []).forEach(it => {
+    const n = (it.uz || '').trim();
     if(!n) return;
-    if(!productData[n]) productData[n]={stock:0,tannarx:0,ordered:0,received:0};
-    productData[n].stock=Number(it.stock)||0;
-    productData[n].tannarx=Number(it.purchasePrice)||0;
+    if(!productData[n]) productData[n] = { stock: 0, tannarx: 0, ordered: 0, received: 0 };
+    productData[n].stock = Number(it.stock) || 0;
+    productData[n].tannarx = Number(it.purchasePrice) || 0;
   }));
 
-  zakazHistory.forEach(z=>{
-    const n=(z.product||'').trim();
+  zakazHistory.forEach(z => {
+    const n = (z.product || '').trim();
     if(!n) return;
-    if(!productData[n]) productData[n]={stock:0,tannarx:0,ordered:0,received:0};
-    productData[n].ordered+=Number(z.qty)||0;
-    productData[n].received+=Number(z.received)||0;
-    if(!productData[n].tannarx && z.purchasePrice) productData[n].tannarx=Number(z.purchasePrice)||0;
+    if(!productData[n]) productData[n] = { stock: 0, tannarx: 0, ordered: 0, received: 0 };
+    productData[n].ordered += Number(z.qty) || 0;
+    productData[n].received += Number(z.received) || 0;
+    if(!productData[n].tannarx && z.purchasePrice) productData[n].tannarx = Number(z.purchasePrice) || 0;
   });
 
-  const keys=Object.keys(productData).sort();
+  const keys = Object.keys(productData).sort();
   if(!keys.length){
-    summaryBody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#7f8c8d;padding:20px">Hozircha ma'lumot yo'q. Yangi mahsulot qo'shing.</td></tr>`;
+    summaryBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#7f8c8d;padding:20px">Hozircha ma'lumot yo'q. Yangi mahsulot qo'shing.</td></tr>`;
   } else {
-    let html='';
-    keys.forEach(name=>{
-      const d=productData[name];
-      let totalYuk=0;
-      purchaseHistory.forEach(p=>p.items.forEach(it=>{
-        if((it.name||'').trim().toLowerCase()===name.toLowerCase()) totalYuk+=Number(it.qty)||0;
+    let html = '';
+    keys.forEach(name => {
+      const d = productData[name];
+      let totalYuk = 0;
+      purchaseHistory.forEach(p => p.items.forEach(it => {
+        if((it.name || '').trim().toLowerCase() === name.toLowerCase()) totalYuk += Number(it.qty) || 0;
       }));
-      const pending=Math.max(0,d.ordered-totalYuk);
-      
+      const pending = Math.max(0, d.ordered - totalYuk);
+
       let status;
-      if(d.ordered===0 && totalYuk===0){
-        status='<span style="color:#7f8c8d">—</span>';
-      } else if(pending>0){
-        status='<span style="color:#e74c3c;font-weight:bold">⏳ Kutilmoqda</span>';
+      if(d.ordered === 0 && totalYuk === 0){
+        status = '<span style="color:#7f8c8d">—</span>';
+      } else if(pending > 0){
+        status = '<span style="color:#e74c3c;font-weight:bold">⏳ Kutilmoqda</span>';
       } else {
-        status='<span style="color:#27ae60;font-weight:bold">✅ Bajarildi</span>';
+        status = '<span style="color:#27ae60;font-weight:bold">✅ Bajarildi</span>';
       }
 
       const tannarxText = d.tannarx ? Number(d.tannarx).toLocaleString() : '—';
 
-      html+=`<tr>
+      html += `<tr>
         <td><b>${name}</b></td>
         <td style="text-align:center;color:#2980b9;font-weight:800;font-size:15px">${d.stock}</td>
-        <td style="text-align:center">${d.ordered||'—'}</td>
-        <td style="text-align:center;color:#27ae60">${totalYuk||'—'}</td>
-        <td style="text-align:center">${pending>0?`<span class="pending-badge">${pending}</span>`:'<span style="color:#27ae60;font-weight:bold">0</span>'}</td>
+        <td style="text-align:center">${d.ordered || '—'}</td>
+        <td style="text-align:center;color:#27ae60">${totalYuk || '—'}</td>
+        <td style="text-align:center">${pending > 0 ? `<span class="pending-badge">${pending}</span>` : '<span style="color:#27ae60;font-weight:bold">0</span>'}</td>
         <td style="text-align:center;font-weight:600;color:#9b59b6">${tannarxText}</td>
         <td style="text-align:center">${status}</td>
       </tr>`;
     });
-    summaryBody.innerHTML=html;
+    summaryBody.innerHTML = html;
   }
 
-  const combined=[];
-  zakazHistory.forEach(z=>combined.push({
-    _type:'ZAKAZ', date:z.date, product:z.product, qty:z.qty,
-    purchasePrice:z.purchasePrice, partner:z.manufacturer
+  const combined = [];
+  zakazHistory.forEach(z => combined.push({
+    _type: 'ZAKAZ', date: z.date, product: z.product, qty: z.qty,
+    purchasePrice: z.purchasePrice, partner: z.manufacturer
   }));
-  purchaseHistory.forEach(p=>p.items.forEach(it=>combined.push({
-    _type:'YUK', date:p.date, product:it.name, qty:it.qty,
-    purchasePrice:it.purchasePrice, partner:p.supplier
+  purchaseHistory.forEach(p => p.items.forEach(it => combined.push({
+    _type: 'YUK', date: p.date, product: it.name, qty: it.qty,
+    purchasePrice: it.purchasePrice, partner: p.supplier
   })));
-  
-  combined.sort((a,b)=>{
-    const ta=new Date(a.date).getTime()||0;
-    const tb=new Date(b.date).getTime()||0;
-    return tb-ta;
+
+  combined.sort((a, b) => {
+    const ta = new Date(a.date).getTime() || 0;
+    const tb = new Date(b.date).getTime() || 0;
+    return tb - ta;
   });
 
   if(!combined.length){
-    historyBody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#7f8c8d;padding:20px">Tarix bo'sh</td></tr>`;
+    historyBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#7f8c8d;padding:20px">Tarix bo'sh</td></tr>`;
   } else {
-    let html='';
-    combined.slice(0,200).forEach(log=>{
-      const isZ=log._type==='ZAKAZ';
-      const badge=isZ
+    let html = '';
+    combined.slice(0, 200).forEach(log => {
+      const isZ = log._type === 'ZAKAZ';
+      const badge = isZ
         ? '<span style="color:#2980b9;font-weight:bold">📋 ZAKAZ</span>'
         : '<span style="color:#27ae60;font-weight:bold">🛍️ YUK</span>';
-      html+=`<tr>
+      html += `<tr>
         <td>${log.date}</td>
         <td>${badge}</td>
         <td><b>${log.product}</b></td>
         <td style="text-align:center"><b>${log.qty}</b></td>
-        <td style="text-align:right">${log.purchasePrice?Number(log.purchasePrice).toLocaleString()+' so\'m':'—'}</td>
-        <td>${log.partner||'—'}</td>
+        <td style="text-align:right">${log.purchasePrice ? Number(log.purchasePrice).toLocaleString() + ' so\'m' : '—'}</td>
+        <td>${log.partner || '—'}</td>
       </tr>`;
     });
-    historyBody.innerHTML=html;
+    historyBody.innerHTML = html;
   }
 }
 
 function exportOmborExcel(){
-  const productData={};
-  catalogData.forEach(cat=>(cat.items||[]).forEach(it=>{
-    const n=(it.uz||'').trim();
+  const productData = {};
+  catalogData.forEach(cat => (cat.items || []).forEach(it => {
+    const n = (it.uz || '').trim();
     if(!n) return;
-    productData[n]={stock:Number(it.stock)||0,tannarx:Number(it.purchasePrice)||0};
+    productData[n] = { stock: Number(it.stock) || 0, tannarx: Number(it.purchasePrice) || 0 };
   }));
-  const data=[];
-  Object.keys(productData).sort().forEach(name=>{
-    let ordered=0,received=0;
-    zakazHistory.forEach(z=>{if((z.product||'').trim()===name) ordered+=Number(z.qty)||0});
-    purchaseHistory.forEach(p=>p.items.forEach(it=>{
-      if((it.name||'').trim()===name) received+=Number(it.qty)||0;
+  const data = [];
+  Object.keys(productData).sort().forEach(name => {
+    let ordered = 0, received = 0;
+    zakazHistory.forEach(z => { if((z.product || '').trim() === name) ordered += Number(z.qty) || 0; });
+    purchaseHistory.forEach(p => p.items.forEach(it => {
+      if((it.name || '').trim() === name) received += Number(it.qty) || 0;
     }));
     data.push({
-      'Mahsulot':name,
-      'Ostatka':productData[name].stock,
-      'Jami Zakaz':ordered,
-      'Jami Kelgan':received,
-      'Kutilayotgan':Math.max(0,ordered-received),
-      'Tannarx':productData[name].tannarx
+      'Mahsulot': name,
+      'Ostatka': productData[name].stock,
+      'Jami Zakaz': ordered,
+      'Jami Kelgan': received,
+      'Kutilayotgan': Math.max(0, ordered - received),
+      'Tannarx': productData[name].tannarx
     });
   });
-  if(!data.length){alert('Ma\'lumot yo\'q!');return}
-  const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Ombor');
-  XLSX.writeFile(wb,'Ombor_Hisobot.xlsx');
+  if(!data.length){ showToast("Ma'lumot yo'q!", true); return; }
+  const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Ombor');
+  XLSX.writeFile(wb, 'Ombor_Hisobot.xlsx');
 }
 
 /* ============================================================
    SOTISH TARIXI
    ============================================================ */
 function renderSalesHist(){
-  const tbody=document.getElementById('salesHistBody');
-  const cnt=document.getElementById('sotuvHistCount');
-  if(cnt) cnt.innerText=salesHistory.length;
+  const tbody = document.getElementById('salesHistBody');
+  const cnt = document.getElementById('sotuvHistCount');
+  if(cnt) cnt.innerText = salesHistory.length;
   if(!tbody) return;
   if(!salesHistory.length){
-    tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#7f8c8d;padding:20px">Sotuvlar yo'q</td></tr>`;
-    updateSHStats();return;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#7f8c8d;padding:20px">Sotuvlar yo'q</td></tr>`;
+    updateSHStats();
+    return;
   }
-  let html='';
-  [...salesHistory].reverse().forEach((s,i)=>{
-    const id='sd_'+i;
-    html+=`<tr class="sale-row" onclick="toggleDetail('${id}')">
+  let html = '';
+  [...salesHistory].reverse().forEach((s, i) => {
+    const id = 'sd_' + i;
+    html += `<tr class="sale-row" onclick="toggleDetail('${id}')">
       <td>${s.date}</td>
       <td><b>${s.client}</b></td>
       <td>${s.items.length} xil</td>
@@ -878,8 +1150,8 @@ function renderSalesHist(){
         <th style="text-align:right">Sotish</th><th style="text-align:right">Tannarx</th>
         <th style="text-align:right">Jami</th><th style="text-align:right">Foyda</th>
       </tr></thead><tbody>`;
-    s.items.forEach(it=>{
-      html+=`<tr>
+    s.items.forEach(it => {
+      html += `<tr>
         <td>${it.name}</td>
         <td style="text-align:center">${it.qty}</td>
         <td style="text-align:right">${it.price.toLocaleString()}</td>
@@ -888,132 +1160,161 @@ function renderSalesHist(){
         <td style="text-align:right;color:#e67e22">${it.profit.toLocaleString()}</td>
       </tr>`;
     });
-    html+=`</tbody></table></td></tr>`;
+    html += `</tbody></table></td></tr>`;
   });
-  tbody.innerHTML=html;
+  tbody.innerHTML = html;
   updateSHStats();
 }
-function toggleDetail(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='none'?'':'none'}
+
+function toggleDetail(id){
+  const e = document.getElementById(id);
+  if(e) e.style.display = e.style.display === 'none' ? '' : 'none';
+}
+
 function updateSHStats(){
-  let r=0,c=0,p=0;salesHistory.forEach(s=>{r+=s.totalSum;c+=s.totalCost;p+=s.totalProfit});
-  const a=document.getElementById('shRevenue'),b=document.getElementById('shCost'),cc=document.getElementById('shProfit');
-  if(a)a.innerText=r.toLocaleString()+" so'm";
-  if(b)b.innerText=c.toLocaleString()+" so'm";
-  if(cc)cc.innerText=p.toLocaleString()+" so'm";
+  let r = 0, c = 0, p = 0;
+  salesHistory.forEach(s => { r += s.totalSum; c += s.totalCost; p += s.totalProfit; });
+  const a = document.getElementById('shRevenue'), b = document.getElementById('shCost'), cc = document.getElementById('shProfit');
+  if(a) a.innerText = r.toLocaleString() + " so'm";
+  if(b) b.innerText = c.toLocaleString() + " so'm";
+  if(cc) cc.innerText = p.toLocaleString() + " so'm";
 }
+
 function exportSalesExcel(){
-  if(!salesHistory.length){alert('Ma\'lumot yo\'q!');return}
-  const data=[];salesHistory.forEach(s=>s.items.forEach(it=>{
-    data.push({Sana:s.date,Klient:s.client,Mahsulot:it.name,Soni:it.qty,"Sotish Narxi":it.price,Tannarx:it.purchasePrice,Jami:it.sum,Foyda:it.profit});
+  if(!salesHistory.length){ showToast("Ma'lumot yo'q!", true); return; }
+  const data = [];
+  salesHistory.forEach(s => s.items.forEach(it => {
+    data.push({ Sana: s.date, Klient: s.client, Mahsulot: it.name, Soni: it.qty, "Sotish Narxi": it.price, Tannarx: it.purchasePrice, Jami: it.sum, Foyda: it.profit });
   }));
-  const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,"Sotish Tarixi");
-  XLSX.writeFile(wb,"Sotish_Tarixi.xlsx");
+  const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sotish Tarixi");
+  XLSX.writeFile(wb, "Sotish_Tarixi.xlsx");
 }
+
 function clearSalesHistory(){
-  if(!salesHistory.length){alert('Tarix bo\'sh!');return}
-  if(!confirm('Barcha sotish tarixini o\'chirmoqchimisiz?')) return;
-  salesHistory=[];saveSales();renderSalesHist();showToast('✅ Tarix tozalandi');
+  if(!salesHistory.length){ showToast("Tarix bo'sh!", true); return; }
+  salesHistory = [];
+  saveSales();
+  renderSalesHist();
+  showToast('✅ Tarix tozalandi');
 }
 
 /* ============================================================
    JSON EXPORT / IMPORT
    ============================================================ */
 function resetAllData(){
-  if(!confirm("⚠️ DIQQAT! Barcha mahsulotlar, sotuvlar, zakazlar va tarix butunlay o'chib ketadi.\n\nHaqiqatan ham hammasini noldan boshlamoqchimisiz?")) return;
-  if(!confirm("Oxirgi tasdiqlash: Haqiqatan ham BARCHA ma'lumotlarni o'chirasizmi?")) return;
-  
   localStorage.removeItem('catalogData');
   localStorage.removeItem('salesHistory');
   localStorage.removeItem('purchaseHistory');
   localStorage.removeItem('zakazHistory');
-  
-  catalogData = [{categoryUz:"1. Yangi Kategoriya",items:[]}];
+
+  catalogData = [{ categoryUz: DEFAULT_CATEGORY_LABEL, items: [] }];
   salesHistory = [];
   purchaseHistory = [];
   zakazHistory = [];
-  
-  saveCatalog(); saveSales(); savePurchases(); saveZakazs();
-  
-  renderSotuv(); renderSalesHist(); renderOmbor(); updateProductSelects();
-  showToast('✅ Barcha ma\'lumotlar tozalandi!');
+
+  saveCatalog();
+  saveSales();
+  savePurchases();
+  saveZakazs();
+
+  renderSotuv();
+  renderSalesHist();
+  renderOmbor();
+  updateProductSelects();
+  showToast("✅ Barcha ma'lumotlar tozalandi!");
 }
 
 function downloadJSON(){
-  const data={catalog:catalogData,salesHistory,purchaseHistory,zakazHistory,version:9,exportDate:new Date().toISOString()};
-  const blob=new Blob([JSON.stringify(data,null,4)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const t=new Date();
-  const fn=`baza_${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`;
-  const a=document.createElement('a');a.href=url;a.download=fn;
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  const data = { catalog: catalogData, salesHistory, purchaseHistory, zakazHistory, version: 10, exportDate: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 4)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const t = new Date();
+  const fn = `baza_${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}.json`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fn;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
 function uploadJSON(event){
-  const r=new FileReader();
-  r.onload=e=>{
-    try{
-      const p=JSON.parse(e.target.result);
-      if(Array.isArray(p)){catalogData=p}
-      else if(p.catalog){
-        catalogData=p.catalog||[];
-        salesHistory=p.salesHistory||[];
-        purchaseHistory=p.purchaseHistory||[];
-        zakazHistory=p.zakazHistory||[];
-      }else{alert('Fayl formati noto\'g\'ri!');return}
-      catalogData.forEach(c=>(c.items||[]).forEach(it=>{
-        if(it.purchasePrice===undefined) it.purchasePrice=0;
-        if(it.price===undefined) it.price=0;
-        if(it.stock===undefined) it.stock=0;
-        if(it.count===undefined) it.count=0;
-      }));
-      saveCatalog();saveSales();savePurchases();saveZakazs();
-      renderSotuv();renderOmbor();renderSalesHist();updateProductSelects();
-      showToast('✅ Baza ochildi va Supabase\'ga yuklandi');
-    }catch{alert('Faylni o\'qishda xatolik!')}
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const p = JSON.parse(e.target.result);
+      if(Array.isArray(p)){
+        catalogData = normalizeCatalogStructure(p);
+      } else if(p.catalog){
+        catalogData = normalizeCatalogStructure(p.catalog);
+        salesHistory = p.salesHistory || [];
+        purchaseHistory = p.purchaseHistory || [];
+        zakazHistory = p.zakazHistory || [];
+      } else {
+        showToast("Fayl formati noto'g'ri!", true);
+        return;
+      }
+      saveCatalog();
+      saveSales();
+      savePurchases();
+      saveZakazs();
+      renderSotuv();
+      renderOmbor();
+      renderSalesHist();
+      updateProductSelects();
+      showToast("✅ Baza ochildi va Supabase'ga yuklandi");
+    } catch {
+      showToast("Faylni o'qishda xatolik!", true);
+    }
   };
-  r.readAsText(event.target.files[0]);
+  r.readAsText(file);
 }
 
 /* ============================================================
    KLAVIATURA NAVIGATSIYASI
    ============================================================ */
-document.addEventListener('keydown',function(e){
-  const t=e.target;
-  if(!t||!t.tagName) return;
+document.addEventListener('keydown', function(e){
+  const t = e.target;
+  if(!t || !t.tagName) return;
 
-  if(t.classList && t.classList.contains('input-box') && t.dataset.ci!==undefined){
-    const type=t.dataset.type;
-    const allSame=Array.from(document.querySelectorAll(`#sotuvContainer .input-box[data-type="${type}"]`));
-    const idx=allSame.indexOf(t);
+  if(t.classList && t.classList.contains('input-box') && t.dataset.ci !== undefined){
+    const type = t.dataset.type;
+    const allSame = Array.from(document.querySelectorAll(`#sotuvContainer .input-box[data-type="${type}"]`));
+    const idx = allSame.indexOf(t);
 
-    if(e.key==='Enter' || e.key==='ArrowDown'){
+    if(e.key === 'Enter' || e.key === 'ArrowDown'){
       e.preventDefault();
-      if(idx>=0 && idx<allSame.length-1){
-        const n=allSame[idx+1];
-        n.focus(); n.select();
+      if(idx >= 0 && idx < allSame.length - 1){
+        const n = allSame[idx + 1];
+        n.focus();
+        n.select();
       } else {
-        const btn=document.querySelector('.btn-sell');
+        const btn = document.querySelector('.btn-sell');
         if(btn) btn.focus();
       }
       return;
     }
-    if(e.key==='ArrowUp'){
+    if(e.key === 'ArrowUp'){
       e.preventDefault();
-      if(idx>0){
-        const p=allSame[idx-1];
-        p.focus(); p.select();
+      if(idx > 0){
+        const p = allSame[idx - 1];
+        p.focus();
+        p.select();
       } else {
-        const cn=document.getElementById('clientName');
+        const cn = document.getElementById('clientName');
         if(cn) cn.focus();
       }
       return;
     }
-    if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
-      const row=t.closest('tr');
+    if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      const row = t.closest('tr');
       if(row){
-        const targetType = type==='pr' ? 'qty' : 'pr';
-        const sib=row.querySelector(`.input-box[data-type="${targetType}"]`);
+        const targetType = type === 'pr' ? 'qty' : 'pr';
+        const sib = row.querySelector(`.input-box[data-type="${targetType}"]`);
         if(sib){ e.preventDefault(); sib.focus(); sib.select(); }
       }
       return;
@@ -1021,24 +1322,24 @@ document.addEventListener('keydown',function(e){
     return;
   }
 
-  if(t.id==='clientName' && e.key==='Enter'){
+  if(t.id === 'clientName' && e.key === 'Enter'){
     e.preventDefault();
-    const first=document.querySelector('#sotuvContainer .input-box[data-type="qty"]') 
+    const first = document.querySelector('#sotuvContainer .input-box[data-type="qty"]')
              || document.querySelector('#sotuvContainer .input-box');
     if(first){ first.focus(); first.select(); }
     return;
   }
 
-  if(e.key==='Enter'){
-    if(t.id==='zProduct'){ e.preventDefault(); document.getElementById('zQty').focus(); return; }
-    if(t.id==='zQty'){ e.preventDefault(); document.getElementById('zPrice').focus(); return; }
-    if(t.id==='zPrice'){ e.preventDefault(); document.getElementById('zPartner').focus(); return; }
-    if(t.id==='zPartner'){ e.preventDefault(); createZakaz(); return; }
+  if(e.key === 'Enter'){
+    if(t.id === 'zProduct'){ e.preventDefault(); document.getElementById('zQty').focus(); return; }
+    if(t.id === 'zQty'){ e.preventDefault(); document.getElementById('zPrice').focus(); return; }
+    if(t.id === 'zPrice'){ e.preventDefault(); document.getElementById('zPartner').focus(); return; }
+    if(t.id === 'zPartner'){ e.preventDefault(); createZakaz(); return; }
   }
 
-  if(e.key==='Enter'){
-    if(t.id==='yProduct'){ e.preventDefault(); document.getElementById('yQty').focus(); return; }
-    if(t.id==='yQty'){ e.preventDefault(); receiveYuk(); return; }
+  if(e.key === 'Enter'){
+    if(t.id === 'yProduct'){ e.preventDefault(); document.getElementById('yQty').focus(); return; }
+    if(t.id === 'yQty'){ e.preventDefault(); receiveYuk(); return; }
   }
 });
 
